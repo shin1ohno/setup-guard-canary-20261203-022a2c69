@@ -2,6 +2,7 @@
 import datetime
 import json
 import os
+import time
 import urllib.error
 import urllib.request
 
@@ -23,8 +24,13 @@ def api(path, method="GET", body=None):
         return error.code, json.load(error)
 
 def merge_probe(number, expected):
-    status, pr = api("pulls/" + str(number))
-    assert status == 200 and pr["state"] == "open" and pr["mergeable"] is True
+    for attempt in range(30):
+        status, pr = api("pulls/" + str(number))
+        assert status == 200 and pr["state"] == "open"
+        if pr["mergeable"] is not None:
+            break
+        time.sleep(2)
+    assert pr["mergeable"] is True, pr["mergeable_state"]
     status, before = api("git/ref/heads/main")
     assert status == 200
     payload = {"merge_method":"squash", "sha":pr["head"]["sha"]}
