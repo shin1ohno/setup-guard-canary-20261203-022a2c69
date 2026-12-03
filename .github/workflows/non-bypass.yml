@@ -1,0 +1,26 @@
+name: Non-bypass merge probe
+on:
+  workflow_dispatch:
+    inputs:
+      green_pr:
+        required: true
+        type: string
+      red_pr:
+        required: true
+        type: string
+permissions: {}
+jobs:
+  non-bypass-merge:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: python3 non-bypass-probe.py
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GREEN_PR: ${{ inputs.green_pr }}
+          RED_PR: ${{ inputs.red_pr }}
